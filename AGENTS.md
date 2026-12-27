@@ -8,6 +8,33 @@
 - `kibela-markdown-mode.el` — 記事の Markdown 編集
 - `test/` — ERT テスト
 
+## 計画書を読む
+
+計画書は `.agents/plans/` 配下に置く。
+依頼に計画書のファイル名があれば、検索コマンドを使わず、
+その名前を付けたパスを直接読む。
+
+たとえば `refactor-split-kibela.md` が指定された場合は、
+次のコマンドで内容を確認する。
+
+```sh
+sed -n '1,240p' .agents/plans/refactor-split-kibela.md
+```
+
+この直接読み込みで失敗した場合は、同じパスの存在を一度確認する。
+たとえば次のコマンドを使う。
+
+```sh
+test -f .agents/plans/refactor-split-kibela.md
+```
+
+見つからなければ他の場所を繰り返し検索せず、計画書が見つからないと報告する。
+ファイル名の指定がない場合に限り、次で候補を列挙する。
+
+```sh
+rg --files .agents/plans -g '*.md'
+```
+
 ## まず始めるには
 
 ```sh
