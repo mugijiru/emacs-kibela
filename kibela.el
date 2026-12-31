@@ -35,6 +35,7 @@
 (require 'kibela-auth)
 (require 'kibela-request)
 (require 'kibela-markdown-mode)
+(require 'kibela-queries)
 
 (defvar tabulated-list-format)
 (defvar tabulated-list-sort-key)
@@ -82,140 +83,6 @@ Used to advance to the next page.")
 
 (defvar-local kibela-has-prev-page nil
   "Whether the previous page exists in the note list.")
-
-(defconst kibela-graphql-query-group-notes-prev
-  (graphql-query
-   (:arguments
-    (($id . ID!) ($perPage . Int!) ($cursor . String))
-    (group
-     :arguments ((id . ($ id)))
-     (notes
-      :arguments
-      ((last . ($ perPage))
-       (before . ($ cursor))
-       (orderBy . ((field . CONTENT_UPDATED_AT) (direction . DESC))))
-      (pageInfo hasNextPage hasPreviousPage)
-      (edges
-       cursor
-       (node id title content contentUpdatedAt coediting canBeUpdated url))))))
-  "Query to retrieve notes preceding the specified note within a group.
-Used for pagination in the group's note list.")
-
-(defconst kibela-graphql-query-group-notes-next
-  (graphql-query
-   (:arguments
-    (($id . ID!) ($perPage . Int!) ($cursor . String))
-    (group
-     :arguments ((id . ($ id)))
-     (notes
-      :arguments
-      ((first . ($ perPage))
-       (after . ($ cursor))
-       (orderBy . ((field . CONTENT_UPDATED_AT) (direction . DESC))))
-      (pageInfo hasNextPage hasPreviousPage)
-      (edges
-       cursor
-       (node id title content contentUpdatedAt coediting canBeUpdated url))))))
-  "Query to retrieve notes within a group.")
-
-(defconst kibela-graphql-query-recent-browsing-notes-prev
-  (graphql-query
-   (:arguments
-    (($perPage . Int!) ($cursor . String))
-    (noteBrowsingHistories
-     :arguments
-     ((last . ($ perPage)) (before . ($ cursor)))
-     (pageInfo hasNextPage hasPreviousPage)
-     (edges
-      cursor
-      (node
-       (note id title content contentUpdatedAt coediting canBeUpdated url))))))
-  "Query to retrieve recently viewed notes.
-Used for pagination.")
-
-(defconst kibela-graphql-query-recent-browsing-notes-next
-  (graphql-query
-   (:arguments
-    (($perPage . Int!) ($cursor . String))
-    (noteBrowsingHistories
-     :arguments
-     ((first . ($ perPage)) (after . ($ cursor)))
-     (pageInfo hasNextPage hasPreviousPage)
-     (edges
-      cursor
-      (node
-       (note id title content contentUpdatedAt coediting canBeUpdated url))))))
-  "Query to retrieve recently viewed notes.")
-
-(defconst kibela-graphql-query-note
-  (graphql-query
-   (:arguments
-    (($id . ID!))
-    (note
-     :arguments
-     ((id . ($ id)))
-     title
-     content
-     coediting
-     canBeUpdated
-     isLikedByCurrentUser
-     url
-     (groups id name)
-     (folders
-      :arguments ((first . 100)) (edges (node id fullName (group id name)))))))
-  "Query to retrieve a Note.")
-
-(defconst kibela-graphql-query-default-group
-  (graphql-query ((defaultGroup id name)))
-  "Query to retrieve the default posting group.")
-
-(defconst kibela-graphql-query-note-templates
-  (graphql-query
-   ((noteTemplates
-     :arguments ((first . 100))
-     (edges
-      (node
-       id
-       name
-       title
-       evaluatedTitle
-       content
-       (groups id name)
-       (folders id fullName evaluatedFullName (group id name)))))))
-  "Query to retrieve a list of note templates.")
-
-(defconst kibela-graphql-mutation-create-note
-  (graphql-mutation
-   (:arguments
-    (($input . CreateNoteInput!))
-    (createNote :arguments ((input . ($ input))) (note title content))))
-  "Query to create a note.")
-
-(defconst kibela-graphql-mutation-update-note
-  (graphql-mutation
-   (:arguments
-    (($input . UpdateNoteInput!))
-    (updateNote :arguments ((input . ($ input))) (note title content))))
-  "Query to update a note.")
-
-(defconst kibela-graphql-mutation-like-note
-  (graphql-mutation
-   (:arguments
-    (($input . LikeInput!))
-    (like
-     :arguments ((input . ($ input)))
-     (likers :arguments ((first . 100)) (totalCount) (edges (node id))))))
-  "Query to like a note.")
-
-(defconst kibela-graphql-mutation-unlike-note
-  (graphql-mutation
-   (:arguments
-    (($input . UnlikeInput!))
-    (unlike
-     :arguments ((input . ($ input)))
-     (likers :arguments ((first . 100)) (totalCount) (edges (node id))))))
-  "Query to unlike a note.")
-
 
 (cl-defun
     kibela--store-default-group-success (&key data &allow-other-keys)
