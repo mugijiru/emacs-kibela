@@ -39,7 +39,7 @@ rg --files .agents/plans -g '*.md'
 
 ```sh
 # 開発用依存パッケージをインストールしてテストを実行する
-# （Emacs 28.2 以上と Eask snapshot が必要）
+# （Emacs 31.1 以上と Eask snapshot が必要）
 
 # クリーンアップ、開発用依存パッケージのインストール、
 # コンパイル、テストを実行する
