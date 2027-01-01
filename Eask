@@ -10,6 +10,7 @@
 (package-file "kibela.el")
 (files "kibela-auth.el"
        "kibela-markdown-mode.el"
+       "kibela-queries.el"
        "kibela-request.el")
 
 (script "test" "echo \"Error: no test specified\" && exit 1")
